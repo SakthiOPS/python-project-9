@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<nav class="nav">
+    <div class="brand">
+        <div class="brand-icon">🎓</div>
+        <div>
+            <strong>STUDENT<span>HUB</span></strong>
+            <small>Management System</small>
+        </div>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('add_student') }}">＋ Add Student</a>
+</nav>
+
+<main class="page">
+    <section class="hero">
+        <div>
+            <p class="eyebrow">SMART • SIMPLE • POWERFUL</p>
+            <h1>Student Management<br><span>Dashboard.</span></h1>
+            <p class="hero-text">Manage student records with a clean, modern interface built with Python Flask.</p>
+        </div>
+        <div class="hero-badge">
+            <div class="pulse"></div>
+            <span>System Online</span>
+        </div>
+    </section>
+
+    <section class="stats">
+        <div class="stat-card">
+            <div class="stat-icon blue">👥</div>
+            <div><small>Total Students</small><strong>{{ stats.total }}</strong></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon purple">📚</div>
+            <div><small>Active Courses</small><strong>{{ stats.courses }}</strong></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon green">⚡</div>
+            <div><small>Added This Week</small><strong>{{ stats.recent }}</strong></div>
+        </div>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <section class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>Student Records</h2>
+                <p>View, search, edit and manage all students.</p>
+            </div>
+            <form class="search" method="GET">
+                <span>⌕</span>
+                <input id="searchInput" name="q" value="{{ q }}" placeholder="Search students..." autocomplete="off">
+                {% if q %}<a href="{{ url_for('index') }}" class="clear">Clear</a>{% endif %}
+            </form>
+        </div>
+
+        <div class="table-wrap">
+            <table id="studentTable">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Contact</th>
+                        <th>Course</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Address</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for s in students %}
+                    <tr>
+                        <td>
+                            <div class="student-cell">
+                                <div class="avatar">{{ s['name'][0]|upper }}</div>
+                                <div><strong>{{ s['name'] }}</strong><small>#STU{{ "%04d"|format(s['id']) }}</small></div>
+                            </div>
+                        </td>
+                        <td><div class="contact"><span>{{ s['email'] }}</span><small>{{ s['phone'] }}</small></div></td>
+                        <td><span class="course-pill">{{ s['course'] }}</span></td>
+                        <td>{{ s['age'] }}</td>
+                        <td>{{ s['gender'] or '—' }}</td>
+                        <td>{{ s['address'] or '—' }}</td>
+                        <td>
+                            <div class="actions">
+                                <a href="{{ url_for('edit_student', student_id=s['id']) }}" class="icon-btn edit" title="Edit">✎</a>
+                                <form method="POST" action="{{ url_for('delete_student', student_id=s['id']) }}" onsubmit="return confirmDelete('{{ s['name']|e }}')">
+                                    <button class="icon-btn delete" title="Delete">⌫</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7" class="empty">
+                        <div>🔎</div>
+                        <h3>No students found</h3>
+                        <p>Add your first student to get started.</p>
+                    </td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
