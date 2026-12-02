@@ -1,4 +1,4 @@
-MASS STUDENT MANAGEMENT SYSTEM
+# MASS STUDENT MANAGEMENT SYSTEM
 HTML + CSS + JavaScript + Python Flask + SQLite
 
 1. Install Python 3.
